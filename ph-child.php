@@ -8,7 +8,7 @@
  * Version: 1.2.14
  *
  * Requires at least: 4.7
- * Tested up to: 7.1
+ * Tested up to: 7.2
  *
  * Text Domain: ph-child
  * Domain Path: languages
