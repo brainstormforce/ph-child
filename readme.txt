@@ -3,8 +3,8 @@ Contributors: brainstormforce, 2winfactor
 Donate link: https://surefeedback.com
 Tags: project, huddle, child, feedback, design
 Requires at least: 4.7
-Tested up to: 7.1
-Stable tag: 1.2.14
+Tested up to: 7.2
+Stable tag: 1.2.15
 Requires PHP: 5.6
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
@@ -47,6 +47,9 @@ All you need to do is install the plugin on the site you want feedback on and it
 The purpose of this plugin is to make it simple to get targeted feedback from clients on web designs. All you have to do is install the [SureFeedback](https://surefeedback.com) plugin and let your clients select areas of your design to add their own comments. Everything is tracked within the plugin. It's so easy to use!
 
 == Changelog ==
+= 1.2.15 =
+* Improvement: Compatibility to WordPress 7.2
+
 = 1.2.14 =
 * Fix: This update addressed security bugs. Props to Ekene Umegakwe for privately reporting them to our team. Please make sure you are using the latest version on your website.
 
