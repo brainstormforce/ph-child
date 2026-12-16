@@ -25,8 +25,9 @@ function ph_child_is_current_user_allowed_to_comment() {
 	$enabled_roles = get_option( 'ph_child_enabled_comment_roles', false );
 
 	// enable all if it hasn't been saved yet (installs from before the activation default existed).
+	// On a network, that is the users of this site and network admins.
 	if ( false === $enabled_roles && is_bool( $enabled_roles ) ) {
-		return true;
+		return is_user_member_of_blog() || is_super_admin();
 	}
 
 	// saving with every role unticked stores a non-array value: nobody is allowed.
