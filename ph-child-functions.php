@@ -115,8 +115,8 @@ function ph_child_comment_roles_notice() {
 		return;
 	}
 
-	// dismissed notice.
-	if ( get_site_option( 'dismissed-ph-review-comment-roles', false ) ) {
+	// dismissed notice, checked per site because each site of a network has its own roles.
+	if ( get_option( 'dismissed-ph-review-comment-roles', false ) ) {
 		return;
 	}
 
