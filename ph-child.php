@@ -1072,12 +1072,12 @@ if ( ! class_exists( 'PH_Child' ) ) :
 			// always have project and public api key.
 			$args = array(
 				'p'         => (int) $id,
-				'ph_apikey' => get_option( 'ph_child_api_key', '' ),
+				'ph_apikey' => rawurlencode( get_option( 'ph_child_api_key', '' ) ),
 			);
 
 			// auto-add access token and signature if current user is allowed to comment.
 			if ( $allowed ) {
-				$args['ph_access_token'] = get_option( 'ph_child_access_token', '' );
+				$args['ph_access_token'] = rawurlencode( get_option( 'ph_child_access_token', '' ) );
 				$args['ph_signature']    = hash_hmac( 'sha256', 'guest', get_option( 'ph_child_signature', false ) );
 				// if user is logged in, add name and email data.
 				if ( is_user_logged_in() ) {
@@ -1114,7 +1114,7 @@ if ( ! class_exists( 'PH_Child' ) ) :
 					ph.src = g + '&v=' + (new Date()).getTime();
 					ph.src += t ? '&' + k + '=' + t : '';
 					s.parentNode.insertBefore(ph, s);
-				})(document, 'script', '<?php echo esc_url_raw( "//$url" ); ?>', 'ph_access_token');
+				})(document, 'script', <?php echo wp_json_encode( esc_url_raw( "//$url" ), JSON_HEX_TAG | JSON_UNESCAPED_SLASHES ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- encoded for the script. ?>, 'ph_access_token');
 			</script>
 			<?php
 		}
