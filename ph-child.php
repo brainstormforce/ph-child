@@ -150,6 +150,9 @@ if ( ! class_exists( 'PH_Child' ) ) :
 			register_activation_hook( PH_CHILD_PLUGIN_FILE, array( $this, 'register_installation' ) );
 			register_deactivation_hook( PH_CHILD_PLUGIN_FILE, array( $this, 'deregister_installation' ) );
 
+			// default comment roles for the sites of a network.
+			add_filter( 'default_option_ph_child_enabled_comment_roles', array( $this, 'default_comment_roles' ) );
+
 			// redirect to the options page after activating.
 			add_action( 'activated_plugin', array( $this, 'redirect_options_page' ) );
 
@@ -365,15 +368,38 @@ if ( ! class_exists( 'PH_Child' ) ) :
 		/**
 		 * Add option for when plugin is active
 		 *
+		 * @param bool $network_wide Whether the plugin is being activated for the whole network.
+		 *
 		 * @return void
 		 */
-		public function register_installation() {
+		public function register_installation( $network_wide = false ) {
 			update_option( 'ph_child_installed', true );
 
 			// fresh installs only allow administrators until other roles are chosen; never overwrite a saved choice.
 			if ( false === get_option( 'ph_child_enabled_comment_roles', false ) ) {
 				add_option( 'ph_child_enabled_comment_roles', array( 'administrator' => 'administrator' ) );
 			}
+
+			// this hook only runs on the main site for a network activation, see default_comment_roles().
+			if ( $network_wide ) {
+				update_site_option( 'ph_child_network_activated', true );
+			}
+		}
+
+		/**
+		 * Use the fresh install default for comment roles on every site of a network
+		 * the plugin was activated for, including sites created later.
+		 *
+		 * @param mixed $default_value Value to use when no roles have been saved.
+		 *
+		 * @return mixed
+		 */
+		public function default_comment_roles( $default_value ) {
+			if ( is_multisite() && get_site_option( 'ph_child_network_activated', false ) ) {
+				return array( 'administrator' => 'administrator' );
+			}
+
+			return $default_value;
 		}
 
 		/**
@@ -1072,12 +1098,12 @@ if ( ! class_exists( 'PH_Child' ) ) :
 			// always have project and public api key.
 			$args = array(
 				'p'         => (int) $id,
-				'ph_apikey' => get_option( 'ph_child_api_key', '' ),
+				'ph_apikey' => rawurlencode( get_option( 'ph_child_api_key', '' ) ),
 			);
 
 			// auto-add access token and signature if current user is allowed to comment.
 			if ( $allowed ) {
-				$args['ph_access_token'] = get_option( 'ph_child_access_token', '' );
+				$args['ph_access_token'] = rawurlencode( get_option( 'ph_child_access_token', '' ) );
 				$args['ph_signature']    = hash_hmac( 'sha256', 'guest', get_option( 'ph_child_signature', false ) );
 				// if user is logged in, add name and email data.
 				if ( is_user_logged_in() ) {
@@ -1114,7 +1140,7 @@ if ( ! class_exists( 'PH_Child' ) ) :
 					ph.src = g + '&v=' + (new Date()).getTime();
 					ph.src += t ? '&' + k + '=' + t : '';
 					s.parentNode.insertBefore(ph, s);
-				})(document, 'script', '<?php echo esc_url_raw( "//$url" ); ?>', 'ph_access_token');
+				})(document, 'script', <?php echo wp_json_encode( esc_url_raw( "//$url" ), JSON_HEX_TAG | JSON_UNESCAPED_SLASHES ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- encoded for the script. ?>, 'ph_access_token');
 			</script>
 			<?php
 		}
