@@ -1138,6 +1138,7 @@ if ( ! class_exists( 'PH_Child' ) ) :
 					ph.defer = true;
 					ph.charset = 'UTF-8';
 					ph.src = g + '&v=' + (new Date()).getTime();
+					ph.src += '&ph_locale=' + (d.documentElement.lang || '').replace('-', '_');
 					ph.src += t ? '&' + k + '=' + t : '';
 					s.parentNode.insertBefore(ph, s);
 				})(document, 'script', <?php echo wp_json_encode( esc_url_raw( "//$url" ), JSON_HEX_TAG | JSON_UNESCAPED_SLASHES ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- encoded for the script. ?>, 'ph_access_token');
